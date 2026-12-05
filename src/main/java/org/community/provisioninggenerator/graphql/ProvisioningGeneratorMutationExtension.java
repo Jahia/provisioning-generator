@@ -4,6 +4,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLTypeExtension;
+import org.community.provisioninggenerator.services.ArchiveFolderAccess;
 import org.community.provisioninggenerator.services.ProvisioningGeneratorService;
 import org.jahia.api.Constants;
 import org.jahia.api.content.JCRTemplate;
@@ -122,6 +123,7 @@ public class ProvisioningGeneratorMutationExtension {
                         } else {
                             folder = filesNode.addNode(JCR_FOLDER, "jnt:folder");
                         }
+                        ArchiveFolderAccess.restrict(folder);
                         try (FileInputStream fis = new FileInputStream(zipFile)) {
                             folder.uploadFile(JCR_FILENAME, fis, "application/zip");
                         }

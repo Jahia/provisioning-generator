@@ -76,7 +76,9 @@ describe('Provisioning Generator — permission enforcement', () => {
 
         const downloadAs = (username: string) => {
             cy.login(username, PASSWORD);
-            return cy.request({url: `${DOWNLOAD_URL}?t=${Date.now()}`, encoding: 'binary', failOnStatusCode: false});
+            // HEAD answers the status and headers of the download without its body: the archive carries every
+            // module jar, far too large to pass through the test runner.
+            return cy.request({method: 'HEAD', url: `${DOWNLOAD_URL}?t=${Date.now()}`, failOnStatusCode: false});
         };
 
         before(() => {

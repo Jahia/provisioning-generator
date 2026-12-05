@@ -23,6 +23,10 @@ describe('Provisioning Generator — permission enforcement', () => {
 
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const getArchiveInfo: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/query/getArchiveInfo.graphql');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const generateArchive: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/mutation/generateArchive.graphql');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const deleteArchive: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/mutation/deleteArchive.graphql');
 
     const errorsOf = (result: {graphQLErrors?: Array<{message: string}>; errors?: Array<{message: string}>}) =>
         result.graphQLErrors ?? result.errors ?? [];
@@ -63,6 +67,41 @@ describe('Provisioning Generator — permission enforcement', () => {
                 // Read-only query succeeds end-to-end; no archive present → null payload.
                 expect((result as {data: {provisioningGeneratorArchiveInfo: unknown}}).data)
                     .to.have.property('provisioningGeneratorArchiveInfo');
+            });
+        });
+    });
+
+    describe('Archive download', () => {
+        const DOWNLOAD_URL = '/files/default/sites/systemsite/files/provisioning-generator/provisioning-export.zip';
+
+        const downloadAs = (username: string) => {
+            cy.login(username, PASSWORD);
+            return cy.request({url: `${DOWNLOAD_URL}?t=${Date.now()}`, encoding: 'binary', failOnStatusCode: false});
+        };
+
+        before(() => {
+            cy.apolloClient({username: ALLOWED_USER, password: PASSWORD});
+            cy.apollo({mutation: generateArchive})
+                .its('data.provisioningGeneratorGenerate')
+                .should('eq', true);
+        });
+
+        after(() => {
+            cy.apolloClient();
+            cy.apollo({mutation: deleteArchive});
+        });
+
+        it('serves the archive to a user granted only the module permission', () => {
+            downloadAs(ALLOWED_USER).then(response => {
+                expect(response.status).to.eq(200);
+                expect(response.headers['content-type']).to.contain('application/zip');
+            });
+        });
+
+        it('does not serve the archive to a user without the permission', () => {
+            downloadAs(DENIED_USER).then(response => {
+                expect(response.status).to.not.eq(200);
+                expect(String(response.headers['content-type'])).to.not.contain('application/zip');
             });
         });
     });

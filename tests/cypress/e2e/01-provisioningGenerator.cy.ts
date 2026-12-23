@@ -10,6 +10,10 @@ describe('Provisioning Generator', () => {
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const generateArchiveAsync: DocumentNode = require('graphql-tag/loader!../fixtures/graphql/mutation/generateArchiveAsync.graphql');
 
+    // A synchronous generation zips every module jar and stores the archive in the JCR: about 30 s on a
+    // Jahia 8.2.4 image. cy.apollo() waits for its answer in a cy.then(), bounded by defaultCommandTimeout.
+    const generationConfig = {defaultCommandTimeout: 120000};
+
     const graphqlRequestOptions = {
         method: 'POST' as const,
         url: '/modules/graphql',
@@ -64,7 +68,7 @@ describe('Provisioning Generator', () => {
         }).its('body.data.provisioningGeneratorIsGenerating').should('eq', false);
     });
 
-    it('generates a provisioning archive and exposes a creation date', () => {
+    it('generates a provisioning archive and exposes a creation date', generationConfig, () => {
         cy.apollo({mutation: generateArchive})
             .its('data.provisioningGeneratorGenerate')
             .should('eq', true);
@@ -75,7 +79,7 @@ describe('Provisioning Generator', () => {
             .and('match', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
     });
 
-    it('generate command can be run multiple times without errors', () => {
+    it('generate command can be run multiple times without errors', generationConfig, () => {
         cy.apollo({mutation: generateArchive})
             .its('data.provisioningGeneratorGenerate')
             .should('eq', true);
@@ -85,7 +89,7 @@ describe('Provisioning Generator', () => {
             .should('eq', true);
     });
 
-    it('generates the archive in the background when async is true', () => {
+    it('generates the archive in the background when async is true', generationConfig, () => {
         const waitUntilIdle = (attempts = 60): void => {
             cy.request({
                 ...graphqlRequestOptions,

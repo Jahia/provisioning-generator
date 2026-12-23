@@ -71,7 +71,9 @@ describe('Provisioning Generator — permission enforcement', () => {
         });
     });
 
-    describe('Archive download', () => {
+    // The before() hook runs a synchronous generation, which zips every module jar and stores the archive in
+    // the JCR: about 30 s on a Jahia 8.2.4 image. cy.apollo() waits for it within defaultCommandTimeout.
+    describe('Archive download', {defaultCommandTimeout: 120000}, () => {
         const DOWNLOAD_URL = '/files/default/sites/systemsite/files/provisioning-generator/provisioning-export.zip';
 
         const downloadAs = (username: string) => {

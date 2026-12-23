@@ -6,7 +6,7 @@ Jahia OSGi module that generates a provisioning ZIP archive of all currently act
 
 - **artifactId**: `provisioning-generator` | **version**: `2.0.1-SNAPSHOT`
 - **Java package**: `org.community.provisioninggenerator`
-- **jahia-depends**: `serverSettings,graphql-dxm-provider,default`
+- **jahia-depends**: `serverSettings,graphql-dxm-provider,default,app-shell=4.1`
 - No Blueprint/Spring — pure OSGi DS
 
 ## Architecture

@@ -4,7 +4,7 @@
     <parent>
         <artifactId>jahia-modules</artifactId>
         <groupId>org.jahia.modules</groupId>
-        <version>8.2.1.0</version>
+        <version>8.2.3.11</version>
     </parent>
     <groupId>org.jahia.community</groupId>
     <artifactId>provisioning-generator</artifactId>
@@ -21,8 +21,8 @@
     <properties>
         <jahia.plugin.version>6.10</jahia.plugin.version>
         <jahia-module-type>system</jahia-module-type>
-        <jahia-depends>serverSettings,graphql-dxm-provider,default</jahia-depends>
-        <yarn.arguments>build:production</yarn.arguments>
+        <jahia-depends>serverSettings,graphql-dxm-provider,default,app-shell=4.1</jahia-depends>
+        <yarn.arguments>build</yarn.arguments>
     </properties>
 
     <repositories>

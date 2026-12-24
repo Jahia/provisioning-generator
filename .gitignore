@@ -28,3 +28,10 @@ src/main/resources/javascript/apps
 **/.pnp.cjs
 **/.pnp.loader.mjs
 
+
+# Vite / Module Federation temporary files
+.__*
+
+# Yarn 4: keep only the release binary
+.yarn/*
+!.yarn/releases

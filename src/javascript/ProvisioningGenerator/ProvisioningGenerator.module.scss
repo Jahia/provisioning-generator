@@ -83,26 +83,26 @@
   gap: var(--spacing-medium, 16px);
 }
 
+/* A link, because it downloads a file. It has the look of the big outlined Button of Moonstone next to it. */
 .pg_download_link {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-small, 8px);
-  padding: var(--spacing-small, 8px) var(--spacing-medium, 16px);
-  background: #0077cc;
-  color: #fff;
-  border-radius: var(--radius, 4px);
-  text-decoration: none;
-  /* MAJ-03: rem for browser font-size scaling (SC 1.4.4) */
-  font-size: 0.875rem;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 0 var(--moon-spacing-medium);
+  border: 1px solid var(--moon-color-gray_dark);
+  border-radius: var(--moon-radius);
+  color: var(--moon-color-gray_dark);
+  font-size: 0.75rem;
   font-weight: 600;
-  font-family: 'Nunito Sans', sans-serif;
-  transition: background 0.15s;
+  text-decoration: none;
+  text-transform: uppercase;
 
   &:hover {
-    background: #005fa3;
+    color: var(--moon-color-accent_dark);
+    border-color: var(--moon-color-accent_dark);
   }
 
-  &:focus,
   &:focus-visible {
     outline: 2px solid #003d6b;
     outline-offset: 2px;

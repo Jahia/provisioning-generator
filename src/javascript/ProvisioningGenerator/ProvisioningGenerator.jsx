@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {useMutation, useQuery} from '@apollo/client';
 import {useTranslation} from 'react-i18next';
-import {Button, Loader, Typography} from '@jahia/moonstone';
+import {Button, Header, LayoutContent, Loader, Paper, Typography} from '@jahia/moonstone';
 import styles from './ProvisioningGenerator.module.scss';
 import {DELETE_PROVISIONING_ARCHIVE, GENERATE_PROVISIONING_ARCHIVE, GET_ARCHIVE_INFO} from './ProvisioningGenerator.gql';
 
@@ -138,7 +138,24 @@ export const ProvisioningGeneratorAdmin = () => {
     };
 
     return (
-        <div className={styles.pg_container}>
+        <LayoutContent
+            hasPadding
+            className={styles.pg_layout}
+            header={
+                <Header
+                    title={t('label.title')}
+                    mainActions={isLoading ? null : (
+                        <Button
+                            ref={generateBtnRef}
+                            type="button"
+                            size="big"
+                            label={t('label.generate')}
+                            onClick={handleGenerate}
+                        />
+                    )}
+                />
+            }
+        >
             {/* SC 4.1.3: two fixed-role live regions always in DOM — AT registers roles at mount.
                 Polite region: success, proxy-timeout warning and loading states. Assertive region: errors only.
                 Visible alert divs below are aria-hidden; live regions are the sole AT announcement path. */}
@@ -150,16 +167,6 @@ export const ProvisioningGeneratorAdmin = () => {
             </div>
             <div role="alert" aria-live="assertive" aria-atomic="true" className={styles.pg_sr_only}>
                 {generateStatus === 'error' ? t('label.error') : ''}
-            </div>
-
-            <div className={styles.pg_header}>
-                {/* CRIT-02: component starts at h2; Jahia admin shell is expected to provide an h1 landmark.
-                    MIN-03: title attribute provides tooltip fallback for ellipsis-truncated text */}
-                <h2 title={t('label.title')}>{t('label.title')}</h2>
-            </div>
-
-            <div className={styles.pg_description}>
-                <Typography>{t('label.description')}</Typography>
             </div>
 
             {generateStatus === 'success' && (
@@ -178,8 +185,10 @@ export const ProvisioningGeneratorAdmin = () => {
                 </div>
             )}
 
-            <div className={styles.pg_actions}>
-                {isLoading ? (
+            <Paper className={styles.pg_card}>
+                <Typography>{t('label.description')}</Typography>
+
+                {isLoading && (
                     /* SC 4.1.3: aria-hidden prevents duplicate announcement — polite live region above
                        handles the loading state announcement for AT */
                     <div className={styles.pg_loading} aria-hidden="true">
@@ -188,46 +197,38 @@ export const ProvisioningGeneratorAdmin = () => {
                             {generating ? t('label.generating') : t('label.deleting')}
                         </Typography>
                     </div>
-                ) : (
-                    <Button
-                        ref={generateBtnRef}
-                        type="button"
-                        label={t('label.generate')}
-                        variant="primary"
-                        isDisabled={isLoading}
-                        onClick={handleGenerate}
-                    />
                 )}
-            </div>
 
-            {archiveInfo && !isLoading && (
-                <div className={styles.pg_archive_section}>
-                    <p className={styles.pg_created_at}>
-                        {t('label.createdAt', {date: formatDate(archiveInfo.createdAt)})}
-                    </p>
-                    <div className={styles.pg_archive_actions}>
-                        {/* SC 2.4.4: aria-label adds explicit file-type context for AT users */}
-                        <a
-                            href={DOWNLOAD_URL}
-                            download="provisioning-export.zip"
-                            className={styles.pg_download_link}
-                            aria-label={t('label.downloadAriaLabel')}
-                        >
-                            {t('label.download')}
-                        </a>
-                        {/* MIN-06: accessible name "Delete archive" is unique in this single-instance component.
-                            If this component is ever rendered in a list, add aria-label with item context. */}
-                        <button
-                            type="button"
-                            className={styles.pg_delete_btn}
-                            onClick={handleDelete}
-                        >
-                            {t('label.delete')}
-                        </button>
+                {archiveInfo && !isLoading && (
+                    <div className={styles.pg_archive_section}>
+                        <p className={styles.pg_created_at}>
+                            {t('label.createdAt', {date: formatDate(archiveInfo.createdAt)})}
+                        </p>
+                        <div className={styles.pg_archive_actions}>
+                            {/* SC 2.4.4: aria-label adds explicit file-type context for AT users */}
+                            <a
+                                href={DOWNLOAD_URL}
+                                download="provisioning-export.zip"
+                                className={styles.pg_download_link}
+                                aria-label={t('label.downloadAriaLabel')}
+                            >
+                                {t('label.download')}
+                            </a>
+                            {/* MIN-06: accessible name "Delete archive" is unique in this single-instance component.
+                                If this component is ever rendered in a list, add aria-label with item context. */}
+                            <Button
+                                type="button"
+                                size="big"
+                                variant="outlined"
+                                color="danger"
+                                label={t('label.delete')}
+                                onClick={handleDelete}
+                            />
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )}
+            </Paper>
+        </LayoutContent>
     );
 };
 

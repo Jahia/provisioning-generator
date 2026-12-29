@@ -34,7 +34,7 @@ describe('Provisioning Generator – UI', () => {
         cy.visit(adminPath);
         // First admin UI load of the suite: allow extra time for the Jahia admin shell to mount
         // the federated provisioning-generator remote module and activate the SPA route.
-        cy.contains('h2', 'Provisioning Generator', {timeout: 30000}).should('be.visible');
+        cy.contains('h1', 'Provisioning Generator', {timeout: 30000}).should('be.visible');
         cy.contains('Generate a ZIP archive of all active Jahia modules').should('be.visible');
         cy.contains('button', 'Generate archive').should('be.visible');
         cy.contains('Generated on').should('not.exist');
